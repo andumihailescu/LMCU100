@@ -42,6 +42,10 @@ add_executable(LMCU100
     src/lights/lights_manager.cpp
     # CAN Manager
     src/can/can_manager.cpp
+    # LMCU Command Handler
+    src/lmcu/lmcu_commands.cpp
+    # LMCU Commands Lookup Table
+    src/lmcu/lmcu_commands_lookup_table.cpp
     # mcp2515 driver
     src/mcp2515/mcp2515.cpp
     # Main executalbes

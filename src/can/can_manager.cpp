@@ -1,5 +1,7 @@
-#include "can/can_manager.h"
 #include "mcp2515/mcp2515.h"
+#include "can/can_manager.h"
+#include "lmcu/lmcu_commands.h"
+#include "lmcu/lmcu_commands_lookup_table.h"
 #include <cstring>
 
 bool canStatus = false;
@@ -19,46 +21,10 @@ bool CANManager::init()
 
 void CANManager::update()
 {
-    processReceivedFrames();
-}
-
-bool CANManager::sendHeartbeat(
-    uint8_t majorVersion,
-    uint8_t minorVersion,
-    uint32_t uptimeMs)
-{
-    uint8_t data[8] = {};
-
-    data[0] = majorVersion;
-    data[1] = minorVersion;
-
-    data[2] = (uptimeMs >> 24) & 0xFF;
-    data[3] = (uptimeMs >> 16) & 0xFF;
-    data[4] = (uptimeMs >> 8) & 0xFF;
-    data[5] = uptimeMs & 0xFF;
-
-    return sendFrame(
-        CANMessages::HEARTBEAT_ID,
-        data,
-        6);
-}
-
-bool CANManager::sendLightStatus(
-    uint8_t lightId,
-    uint16_t brightness,
-    uint8_t status)
-{
-    uint8_t data[8] = {};
-
-    data[0] = lightId;
-    data[1] = (brightness >> 8) & 0xFF;
-    data[2] = brightness & 0xFF;
-    data[3] = status;
-
-    return sendFrame(
-        CANMessages::LIGHT_STATUS_ID,
-        data,
-        4);
+    if (can0.readMessage(&rx) == MCP2515::ERROR_OK)
+    {
+        onCanFrame(rx.data, rx.can_dlc);
+    }
 }
 
 bool CANManager::sendFrame(
@@ -72,23 +38,19 @@ bool CANManager::sendFrame(
     return can0.sendMessage(&rx) == MCP2515::ERROR_OK;
 }
 
-void CANManager::processReceivedFrames()
+void CANManager::onCanFrame(const uint8_t *frame, uint8_t len)
 {
-    // aici vei citi frame-uri primite
-    // și le vei trimite către aplicație
-    if (can0.readMessage(&rx) == MCP2515::ERROR_OK)
-    {
-        // procesare frame primit
-        // de exemplu, dacă primești un mesaj de control pentru lumină, îl poți interpreta aici
-        canStatus = true; // doar un exemplu de utilizare a unui flag pentru a indica că am primit un mesaj
-    }
-    else
-    {
-        canStatus = false; // nu am primit niciun mesaj
-    }
-}
+    uint8_t command_id = frame[0]; // depinde de formatul tău
+    const uint8_t *payload = &frame[1];
+    uint8_t payload_len = len - 1;
 
-bool CANManager::GetCanStatus()
-{
-    return canStatus;
+    if (command_id >= MAX_CMDS)
+        return;
+
+    const auto &cmd = LMCUCommandsLookupTable::commands[command_id];
+
+    if (cmd.handler)
+    {
+        cmd.handler(payload, payload_len);
+    }
 }
