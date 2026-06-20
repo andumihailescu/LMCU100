@@ -1,9 +1,18 @@
 #pragma once
 
 #include <cstdint>
-#include "lmcu/lmcu_commands.h"
+#include "lmcu_commands_type.h"
+
+#define MAX_CMDS 256
 
 namespace LMCUCommandsLookupTable
 {
-    extern const LMCUCommands::CommandEntry commands[MAX_CMDS];
+    struct CommandEntry
+    {
+        uint8_t command_id;
+        CommandHandler handler;
+        uint8_t length;
+        bool has_concatenated_data;
+    };
+    extern const CommandEntry commands[MAX_CMDS];
 }

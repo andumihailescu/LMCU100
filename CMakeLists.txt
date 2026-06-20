@@ -48,6 +48,8 @@ add_executable(LMCU100
     src/lmcu/lmcu_commands_lookup_table.cpp
     # mcp2515 driver
     src/mcp2515/mcp2515.cpp
+    # time
+    src/time/time.cpp
     # Main executalbes
     src/main.cpp
 )
