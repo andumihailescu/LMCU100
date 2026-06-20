@@ -18,6 +18,8 @@ private:
     {
         bool enabled = false;
         bool output = false;
+        bool justEnabled = false;
+        bool lastCmdState = false;
         uint32_t lastToggle = 0;
 
         uint16_t onTime = 70;

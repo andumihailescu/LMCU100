@@ -48,37 +48,69 @@ void LightsManager::setRightTurnLightsState(uint32_t brightness)
 
 void LightsManager::setTurnSignalLeft(uint8_t state)
 {
-    left.enabled = (state != 0);
+    bool newCmdState = (state != 0);
 
-    if (left.enabled)
-        right.enabled = false;
+    if (newCmdState != left.lastCmdState)
+    {
+        if (newCmdState)
+        {
+            left.justEnabled = true;
+            right.enabled = false;
+            right.lastCmdState = false;
+        }
+
+        left.enabled = newCmdState;
+        left.lastCmdState = newCmdState;
+    }
 }
 
 void LightsManager::setTurnSignalRight(uint8_t state)
 {
-    right.enabled = (state != 0);
+    bool newCmdState = (state != 0);
 
-    if (right.enabled)
-        left.enabled = false;
+    if (newCmdState != right.lastCmdState)
+    {
+        if (newCmdState)
+        {
+            right.justEnabled = true;
+            left.enabled = false;
+            left.lastCmdState = false;
+        }
+
+        right.enabled = newCmdState;
+        right.lastCmdState = newCmdState;
+    }
 }
 
 void LightsManager::setHazardLights(uint8_t state)
 {
-    hazard.enabled = (state != 0);
+    bool newCmdState = (state != 0);
+
+    if (newCmdState != hazard.lastCmdState)
+    {
+        if (newCmdState)
+        {
+            hazard.justEnabled = true;
+        }
+
+        hazard.enabled = newCmdState;
+        hazard.lastCmdState = newCmdState;
+    }
 }
 
 void LightsManager::update(uint32_t now)
 {
-    turnSignal_Update(hazard, now);
-    turnSignal_Update(left, now);
-    turnSignal_Update(right, now);
     if (hazard.enabled)
     {
+        turnSignal_Update(hazard, now);
+
         setLeftTurnLightsState(hazard.output ? 500 : 0);
         setRightTurnLightsState(hazard.output ? 500 : 0);
     }
     else
     {
+        turnSignal_Update(left, now);
+        turnSignal_Update(right, now);
         setLeftTurnLightsState(left.output ? 500 : 0);
         setRightTurnLightsState(right.output ? 500 : 0);
     }
@@ -86,19 +118,28 @@ void LightsManager::update(uint32_t now)
 
 void LightsManager::turnSignal_Update(TurnSignal &s, uint32_t now)
 {
-    if (!s.enabled)
+    if (s.justEnabled)
     {
-        s.output = false;
+        s.output = true;
         s.lastToggle = now;
-        return;
+        s.justEnabled = false;
     }
-
-    uint16_t interval = s.output ? s.onTime : s.offTime;
-
-    if (now - s.lastToggle >= interval)
+    else
     {
-        s.output = !s.output;
-        s.lastToggle = now;
+        if (!s.enabled)
+        {
+            s.output = false;
+        }
+        else
+        {
+            uint16_t interval = s.output ? s.onTime : s.offTime;
+
+            if (now - s.lastToggle >= interval)
+            {
+                s.output = !s.output;
+                s.lastToggle = now;
+            }
+        }
     }
 }
 

@@ -40,6 +40,9 @@ namespace LMCUCommands
 
         switch (cmd)
         {
+        case TurnSignalCommand::WARNING:
+            context->lights->setHazardLights(isOn);
+            break;
         case TurnSignalCommand::LEFT:
             context->lights->setTurnSignalLeft(isOn);
             break;
@@ -47,11 +50,6 @@ namespace LMCUCommands
         case TurnSignalCommand::RIGHT:
             context->lights->setTurnSignalRight(isOn);
             break;
-
-        case TurnSignalCommand::WARNING:
-            context->lights->setHazardLights(isOn);
-            break;
-
         default:
             break;
         }
