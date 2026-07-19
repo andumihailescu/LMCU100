@@ -1,8 +1,13 @@
 #include "lmcu/lmcu_commands.h"
+#include "config/software_version.h"
 #include "lights/lights_manager.h"
 #include "can/can_manager.h"
 #include "ecu_context/ecu_context.h"
+#include "lights/brake_light_types.h"
+#include "lights/exterior_light_types.h"
+#include "lights/reverse_light_types.h"
 #include "lights/turn_signal_types.h"
+#include "lmcu/lmcu_protocol.h"
 
 namespace LMCUCommands
 {
@@ -10,48 +15,95 @@ namespace LMCUCommands
 
     void LMCU_SoftwareVersion(const uint8_t *rxBuffer, uint8_t len, ECUContext *context)
     {
-        const uint8_t sw_version[] =
-            {
-                0x01, // Major = 1
-                0xFF, // Minor = 0
-                0xFF, // Patch = 0
-                0x19, // CW = 25
-                0x1A, // CY = 26
-            };
-
-        context->can->sendFrame(0x100, sw_version, sizeof(sw_version));
-    }
-
-    void LMCU_SetTaillightsBrightness(const uint8_t *rxBuffer, uint8_t len, ECUContext *context)
-    {
-        int brightness = rxBuffer[0];
-        context->lights->setBrightness(brightness);
-    }
-
-    void LMCU_ActivateTurnSignal(const uint8_t *rxBuffer, uint8_t len, ECUContext *context)
-    {
-        if (len < 2)
-            return;
-
-        TurnSignalCommand cmd = static_cast<TurnSignalCommand>(rxBuffer[0]);
-        TurnSignalState state = static_cast<TurnSignalState>(rxBuffer[1]);
-
-        bool isOn = (state == TurnSignalState::ON);
-
-        switch (cmd)
+        if (context == nullptr || context->can == nullptr)
         {
-        case TurnSignalCommand::WARNING:
-            context->lights->setHazardLights(isOn);
-            break;
-        case TurnSignalCommand::LEFT:
-            context->lights->setTurnSignalLeft(isOn);
-            break;
-
-        case TurnSignalCommand::RIGHT:
-            context->lights->setTurnSignalRight(isOn);
-            break;
-        default:
-            break;
+            return;
         }
+
+        context->can->sendFrame(
+            LMCUProtocol::ResponseCanId,
+            SoftwareVersionConfig::ResponsePayload.data(),
+            static_cast<uint8_t>(
+                SoftwareVersionConfig::ResponsePayload.size()));
+    }
+
+    void LMCU_SetIndicatorState(
+        const uint8_t *rxBuffer,
+        uint8_t len,
+        ECUContext *context)
+    {
+        if (context == nullptr || context->lights == nullptr)
+        {
+            return;
+        }
+
+        IndicatorState state{};
+
+        if (!decodeIndicatorState(rxBuffer, len, state))
+        {
+            return;
+        }
+
+        context->lights->setIndicatorState(state);
+    }
+
+    void LMCU_SetExteriorLightsState(
+        const uint8_t *rxBuffer,
+        uint8_t len,
+        ECUContext *context)
+    {
+        if (context == nullptr || context->lights == nullptr)
+        {
+            return;
+        }
+
+        ExteriorLightState state{};
+
+        if (!decodeExteriorLightState(rxBuffer, len, state))
+        {
+            return;
+        }
+
+        context->lights->setExteriorLightsState(state);
+    }
+
+    void LMCU_SetBrakeState(
+        const uint8_t *rxBuffer,
+        uint8_t len,
+        ECUContext *context)
+    {
+        if (context == nullptr || context->lights == nullptr)
+        {
+            return;
+        }
+
+        BrakeState state{};
+
+        if (!decodeBrakeState(rxBuffer, len, state))
+        {
+            return;
+        }
+
+        context->lights->setBrakeState(state);
+    }
+
+    void LMCU_SetReverseLightState(
+        const uint8_t *rxBuffer,
+        uint8_t len,
+        ECUContext *context)
+    {
+        if (context == nullptr || context->lights == nullptr)
+        {
+            return;
+        }
+
+        ReverseLightState state{};
+
+        if (!decodeReverseLightState(rxBuffer, len, state))
+        {
+            return;
+        }
+
+        context->lights->setReverseLightState(state);
     }
 }

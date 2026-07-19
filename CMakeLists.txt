@@ -60,7 +60,7 @@ target_include_directories(LMCU100 PUBLIC
 )
 
 pico_set_program_name(LMCU100 "LMCU100")
-pico_set_program_version(LMCU100 "0.1")
+pico_set_program_version(LMCU100 "1.2.0")
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(LMCU100 0)
