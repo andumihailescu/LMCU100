@@ -38,7 +38,7 @@ constexpr ExteriorLightOutputLevels resolveExteriorLightOutputLevels(
     const uint16_t projectorLevel = state.frontProjectors
                                         ? LightsConfig::Intensities::FrontProjectors
                                         : uint16_t{0};
-    const uint16_t frontFogLevel = state.frontFog
+    const uint16_t frontFogLevel = state.fogLights
                                        ? LightsConfig::Intensities::FrontFog
                                        : uint16_t{0};
 
@@ -53,7 +53,7 @@ constexpr ExteriorLightOutputLevels resolveExteriorLightOutputLevels(
         projectorLevel > frontFogLevel
             ? projectorLevel
             : frontFogLevel,
-        state.rearFog
+        state.fogLights
             ? LightsConfig::Intensities::RearFog
             : uint16_t{0},
     };

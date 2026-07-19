@@ -15,21 +15,19 @@ enum class ExteriorLightStateField : std::size_t
 {
     Mode = 0,
     FrontProjectors = 1,
-    FrontFog = 2,
-    RearFog = 3,
-    HighBeam = 4
+    FogLights = 2,
+    HighBeam = 3
 };
 
 // Command 0x04 payload snapshot:
-// [mode, frontProjectors, frontFog, rearFog, highBeam].
-constexpr std::size_t EXTERIOR_LIGHT_STATE_PAYLOAD_LENGTH = 5;
+// [mode, frontProjectors, fogLights, highBeam].
+constexpr std::size_t EXTERIOR_LIGHT_STATE_PAYLOAD_LENGTH = 4;
 
 struct ExteriorLightState
 {
     ExteriorLightMode mode = ExteriorLightMode::Off;
     bool frontProjectors = false;
-    bool frontFog = false;
-    bool rearFog = false;
+    bool fogLights = false;
     bool highBeam = false;
 };
 
@@ -56,16 +54,13 @@ constexpr bool decodeExteriorLightState(
         payload[static_cast<std::size_t>(ExteriorLightStateField::Mode)];
     const uint8_t frontProjectors = payload[static_cast<std::size_t>(
         ExteriorLightStateField::FrontProjectors)];
-    const uint8_t frontFog = payload[static_cast<std::size_t>(
-        ExteriorLightStateField::FrontFog)];
-    const uint8_t rearFog = payload[static_cast<std::size_t>(
-        ExteriorLightStateField::RearFog)];
+    const uint8_t fogLights = payload[static_cast<std::size_t>(
+        ExteriorLightStateField::FogLights)];
     const uint8_t highBeam = payload[static_cast<std::size_t>(
         ExteriorLightStateField::HighBeam)];
 
     if (mode > static_cast<uint8_t>(ExteriorLightMode::LowBeam) ||
-        frontProjectors > 1U || frontFog > 1U ||
-        rearFog > 1U || highBeam > 1U)
+        frontProjectors > 1U || fogLights > 1U || highBeam > 1U)
     {
         return false;
     }
@@ -73,8 +68,7 @@ constexpr bool decodeExteriorLightState(
     state = {
         static_cast<ExteriorLightMode>(mode),
         frontProjectors == 1U,
-        frontFog == 1U,
-        rearFog == 1U,
+        fogLights == 1U,
         highBeam == 1U,
     };
     return true;

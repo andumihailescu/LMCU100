@@ -155,8 +155,7 @@ void LightsManager::setExteriorLightsState(const ExteriorLightState &state)
 
     if (exteriorLightState.mode == state.mode &&
         exteriorLightState.frontProjectors == state.frontProjectors &&
-        exteriorLightState.frontFog == state.frontFog &&
-        exteriorLightState.rearFog == state.rearFog &&
+        exteriorLightState.fogLights == state.fogLights &&
         exteriorLightState.highBeam == state.highBeam)
     {
         return;
